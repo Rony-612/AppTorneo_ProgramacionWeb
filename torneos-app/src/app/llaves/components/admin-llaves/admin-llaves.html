@@ -1,0 +1,98 @@
+<div class="pagina">
+  <header class="encabezado-pagina">
+    <div>
+      <h1>Llaves de la fase final</h1>
+      <p>Clasifican los primeros 4 de cada grupo. Cada ronda se genera en borrador y se publica desde su jornada.</p>
+    </div>
+  </header>
+
+  @if (error()) {
+    <p class="error-carga">{{ error() }}</p>
+  } @else if (!estado()) {
+    <app-cargando />
+  } @else {
+    @let e = estado()!;
+    <mat-card appearance="outlined" class="tarjeta-admin">
+      <h2>Fase de grupos</h2>
+      <p>{{ e.faseRegular.jugados }} de {{ e.faseRegular.esperados }} partidos jugados</p>
+      <mat-progress-bar mode="determinate" [value]="e.faseRegular.esperados ? (e.faseRegular.jugados / e.faseRegular.esperados) * 100 : 0" />
+      @if (e.faseRegular.problema) {
+        <p class="error-carga">{{ e.faseRegular.problema }}</p>
+      } @else if (!e.faseRegular.listo) {
+        <p class="texto-secundario">
+          Faltan {{ e.faseRegular.faltantes }} enfrentamientos por jugar.
+        </p>
+      }
+      <div class="acciones">
+        @if (!e.llavesGeneradas) {
+          <button matButton="filled" [disabled]="!!e.faseRegular.problema" (click)="generarCuartos()">
+            <mat-icon>account_tree</mat-icon> Generar cuartos de final
+          </button>
+        } @else if (llaves()?.jornadaCuartos?.estado === 'borrador') {
+          <button matButton="outlined" (click)="generarCuartos(true)">Regenerar cuartos</button>
+        }
+        @if (llaves()?.jornadaCuartos; as j) {
+          <a matButton [routerLink]="['/admin/jornadas', j.id]">Ver jornada de cuartos</a>
+        }
+      </div>
+    </mat-card>
+
+    @if (llaves(); as l) {
+      <div class="rondas">
+        <mat-card appearance="outlined" class="tarjeta-admin">
+          <h2>Cuartos de final</h2>
+          <div class="ronda-tarjetas">
+            @for (t of l.cuartos; track t.num) { <app-tarjeta-llave [tarjeta]="t" /> }
+          </div>
+        </mat-card>
+
+        @for (ronda of e.rondas; track ronda.clave) {
+          <mat-card appearance="outlined" class="tarjeta-admin">
+            <h2>{{ ronda.nombre }}</h2>
+            <div class="ronda-tarjetas">
+              @for (t of ronda.clave === 'semifinales' ? l.semis : (l.final ? [l.final] : []); track t.num) {
+                <app-tarjeta-llave [tarjeta]="t" />
+              }
+            </div>
+
+            @if (ronda.motivo) {
+              <p class="texto-secundario">{{ ronda.motivo }}</p>
+            } @else {
+              @if (ronda.faltan.length) {
+                <p class="texto-secundario">Falta el resultado de:</p>
+                <ul>
+                  @for (p of ronda.faltan; track p.id) {
+                    <li><a [routerLink]="['/admin/partidos', p.id]">{{ p.equipoLocal.nombre }} vs {{ p.equipoVisitante.nombre }}</a></li>
+                  }
+                </ul>
+              }
+              @for (empate of ronda.empates; track empate.partido.id) {
+                <div class="empate">
+                  <p>Empate {{ empate.partido.resultadoLocal }}-{{ empate.partido.resultadoVisitante }}: ¿quién avanzó?</p>
+                  <mat-radio-group [(ngModel)]="ganadores[empate.partido.id]">
+                    <mat-radio-button [value]="empate.partido.equipoLocal.id">{{ empate.partido.equipoLocal.nombre }}</mat-radio-button>
+                    <mat-radio-button [value]="empate.partido.equipoVisitante.id">{{ empate.partido.equipoVisitante.nombre }}</mat-radio-button>
+                  </mat-radio-group>
+                </div>
+              }
+              <div class="acciones">
+                @if (!ronda.jornada) {
+                  <button matButton="filled" [disabled]="ronda.faltan.length > 0" (click)="generarRonda(ronda)">Generar {{ ronda.nombre.toLowerCase() }}</button>
+                } @else {
+                  @if (ronda.jornada.estado === 'borrador' && !ronda.siguienteExiste) {
+                    <button matButton="outlined" (click)="generarRonda(ronda)">Regenerar</button>
+                  }
+                  <a matButton [routerLink]="['/admin/jornadas', ronda.jornada.id]">Ver jornada</a>
+                }
+              </div>
+            }
+          </mat-card>
+        }
+      </div>
+
+      @if (l.campeon) {
+        <p class="vacio"><mat-icon>emoji_events</mat-icon>Campeón: <strong>{{ l.campeon.nombre }}</strong></p>
+      }
+    }
+  }
+</div>

@@ -1,0 +1,90 @@
+<section class="portada">
+  <div class="pagina portada-contenido">
+    <p class="sobretitulo">Universidad de Guanajuato · DCEA</p>
+    <h1>{{ resumen()?.torneo ?? 'Torneo Interno de Fútbol' }}</h1>
+    @if (resumen()?.jornadaActual; as jornada) {
+      <p>Jornada {{ jornada.numero }} en curso · semana del {{ jornada.fechaReferencia | date: "d 'de' MMMM" }}</p>
+    }
+    <div class="acciones">
+      <a matButton="filled" routerLink="/calendario"><mat-icon>calendar_month</mat-icon> Ver calendario</a>
+      <a matButton="outlined" routerLink="/posiciones" class="secundario">Tabla de posiciones</a>
+    </div>
+  </div>
+</section>
+
+<div class="pagina">
+  @if (error()) {
+    <p class="error-carga">{{ error() }}</p>
+  } @else if (!resumen()) {
+    <app-cargando />
+  } @else {
+    @let r = resumen()!;
+    <div class="columnas">
+      <div>
+        <section class="seccion">
+          <h2>Próximos partidos</h2>
+          <mat-card appearance="outlined">
+            @for (partido of r.proximos; track partido.id) {
+              <app-partido-item [partido]="partido" />
+            } @empty {
+              <p class="vacio">No hay partidos programados por ahora.</p>
+            }
+          </mat-card>
+        </section>
+
+        <section class="seccion">
+          <h2>Últimos resultados</h2>
+          <mat-card appearance="outlined">
+            @for (partido of r.ultimos; track partido.id) {
+              <app-partido-item [partido]="partido" />
+            } @empty {
+              <p class="vacio">Todavía no se juega ningún partido.</p>
+            }
+          </mat-card>
+        </section>
+      </div>
+
+      <aside>
+        <section class="seccion">
+          <h2>Goleadores</h2>
+          <mat-card appearance="outlined" class="goleadores">
+            <ol>
+              @for (fila of r.goleadores; track fila.jugador.id; let i = $index) {
+                <li>
+                  <span class="posicion">{{ i + 1 }}</span>
+                  <a [routerLink]="['/jugadores', fila.jugador.id]" class="jugador">
+                    {{ fila.jugador.nombre }}
+                    <small>{{ fila.equipo?.nombre }}</small>
+                  </a>
+                  <strong>{{ fila.goles }}</strong>
+                </li>
+              } @empty {
+                <p class="vacio">Sin goles registrados.</p>
+              }
+            </ol>
+            <a matButton routerLink="/goleadores">Tabla completa</a>
+          </mat-card>
+        </section>
+
+        <section class="seccion">
+          <h2>Noticias</h2>
+          @for (noticia of r.noticias; track noticia.id) {
+            <mat-card appearance="outlined" class="noticia">
+              <mat-card-header>
+                <mat-card-title>
+                  <a [routerLink]="['/noticias', noticia.id]">{{ noticia.titulo }}</a>
+                </mat-card-title>
+                <mat-card-subtitle>{{ noticia.fechaPublicacion | date: "d 'de' MMMM" }}</mat-card-subtitle>
+              </mat-card-header>
+              <mat-card-content>
+                <p>{{ noticia.contenido.length > 140 ? noticia.contenido.slice(0, 140) + '…' : noticia.contenido }}</p>
+              </mat-card-content>
+            </mat-card>
+          } @empty {
+            <p class="vacio">No hay noticias publicadas.</p>
+          }
+        </section>
+      </aside>
+    </div>
+  }
+</div>

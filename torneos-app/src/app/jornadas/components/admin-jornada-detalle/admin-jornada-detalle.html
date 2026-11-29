@@ -1,0 +1,59 @@
+<div class="pagina">
+  <a matButton routerLink="/admin/jornadas"><mat-icon>arrow_back</mat-icon> Jornadas</a>
+
+  @if (error()) {
+    <p class="error-carga">{{ error() }}</p>
+  } @else if (!jornada()) {
+    <app-cargando />
+  } @else {
+    @let j = jornada()!;
+    <header class="encabezado-pagina">
+      <div>
+        <h1>{{ j.fase }} · Jornada {{ j.numero }} <span class="chip" [class]="j.estado">{{ j.estado === 'publicada' ? 'Publicada' : 'Borrador' }}</span></h1>
+        <p>Semana del {{ j.grid.dias[0].fecha | date: "d 'de' MMMM" }} al {{ j.grid.dias[2].fecha | date: "d 'de' MMMM" }}</p>
+      </div>
+      <div class="acciones">
+        <button matButton="outlined" (click)="descargarPdf()"><mat-icon>picture_as_pdf</mat-icon> Hoja de árbitros</button>
+        @if (j.estado === 'borrador') {
+          <button matButton class="texto-peligro" (click)="eliminar()"><mat-icon>delete</mat-icon> Eliminar</button>
+          <button matButton="filled" (click)="publicar()"><mat-icon>publish</mat-icon> Publicar</button>
+        }
+      </div>
+    </header>
+
+    <section class="seccion">
+      <div class="encabezado-pagina" style="margin-bottom: 8px">
+        <h2 style="margin: 0">Calendario</h2>
+        <button matButton="tonal" (click)="abrirFormulario()"><mat-icon>add</mat-icon> Agregar partido</button>
+      </div>
+      <p class="texto-secundario">Da clic en un partido para cambiar equipos, día u hora.</p>
+      <app-tabla-jornada [grid]="j.grid" [modoAdmin]="true" (seleccionar)="abrirFormulario($event)" />
+    </section>
+
+    <section class="seccion">
+      <h2>Partidos</h2>
+      <div class="tabla-contenedor">
+        <table class="tabla">
+          <thead>
+            <tr><th>Fecha</th><th>Partido</th><th>Resultado</th><th>Estado</th><th></th></tr>
+          </thead>
+          <tbody>
+            @for (p of partidos(); track p.id) {
+              <tr>
+                <td>{{ p.fecha | date: 'EEE d MMM' }} {{ p.hora }}</td>
+                <td>{{ p.equipoLocal.nombre }} vs {{ p.equipoVisitante.nombre }}</td>
+                <td>{{ p.estado === 'jugado' ? p.resultadoLocal + ' - ' + p.resultadoVisitante : '—' }}</td>
+                <td><span class="chip" [class]="p.estado">{{ p.estado | estadoPartido }}</span></td>
+                <td class="acciones-celda">
+                  <a matButton [routerLink]="['/admin/partidos', p.id]">Capturar</a>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5" class="vacio">La jornada no tiene partidos.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</div>

@@ -1,0 +1,25 @@
+<div class="pagina">
+  <header class="encabezado-pagina">
+    <h1>Noticias</h1>
+  </header>
+
+  @if (error()) {
+    <p class="error-carga">{{ error() }}</p>
+  } @else if (!noticias()) {
+    <app-cargando />
+  } @else {
+    @for (noticia of noticias(); track noticia.id) {
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-card-title><a [routerLink]="['/noticias', noticia.id]">{{ noticia.titulo }}</a></mat-card-title>
+          <mat-card-subtitle>{{ noticia.fechaPublicacion | date: "d 'de' MMMM 'de' y" }}</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <p>{{ noticia.contenido.length > 280 ? noticia.contenido.slice(0, 280) + '…' : noticia.contenido }}</p>
+        </mat-card-content>
+      </mat-card>
+    } @empty {
+      <p class="vacio"><mat-icon>newspaper</mat-icon>No hay noticias publicadas.</p>
+    }
+  }
+</div>

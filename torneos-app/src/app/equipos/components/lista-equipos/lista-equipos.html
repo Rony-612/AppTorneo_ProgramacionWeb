@@ -1,0 +1,34 @@
+<div class="pagina">
+  <header class="encabezado-pagina">
+    <h1>Equipos</h1>
+  </header>
+
+  @if (error()) {
+    <p class="error-carga">{{ error() }}</p>
+  } @else if (!equipos()) {
+    <app-cargando />
+  } @else {
+    @for (grupo of porGrupo(); track grupo[0]) {
+      <section class="seccion">
+        <h2>{{ grupo[0] }}</h2>
+        <div class="rejilla">
+          @for (equipo of grupo[1]; track equipo.id) {
+            <a [routerLink]="['/equipos', equipo.id]" class="tarjeta-equipo">
+              <mat-card appearance="outlined">
+                <mat-card-content>
+                  <app-escudo [nombre]="equipo.nombre" [url]="equipo.escudoUrl" [tamano]="48" />
+                  <div>
+                    <strong>{{ equipo.nombre }}</strong>
+                    <small>{{ equipo.totalJugadores }} jugadores</small>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+            </a>
+          }
+        </div>
+      </section>
+    } @empty {
+      <p class="vacio"><mat-icon>groups</mat-icon>No hay equipos registrados.</p>
+    }
+  }
+</div>

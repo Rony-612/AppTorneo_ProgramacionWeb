@@ -1,0 +1,115 @@
+.portada {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--color-marino) 0%, var(--color-marino-oscuro) 100%);
+  color: var(--mat-sys-on-primary);
+
+  // cancha de fondo, recortada a la derecha
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -60px;
+    width: 520px;
+    height: 340px;
+    transform: translateY(-50%);
+    background: var(--lineas-cancha) no-repeat center / contain;
+    opacity: 0.1;
+    pointer-events: none;
+  }
+}
+
+.portada-contenido {
+  position: relative;
+  z-index: 1;
+  padding-top: 48px;
+  padding-bottom: 48px;
+
+  h1 {
+    margin: 4px 0 8px;
+    font: var(--mat-sys-display-small);
+  }
+
+  p {
+    margin: 0;
+    opacity: 0.9;
+  }
+}
+
+.sobretitulo {
+  font: var(--mat-sys-label-large);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--mat-sys-tertiary-fixed-dim);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+
+  a[matButton='filled'] {
+    --mat-button-filled-container-color: var(--mat-sys-tertiary-fixed-dim);
+    --mat-button-filled-label-text-color: var(--mat-sys-on-tertiary-fixed);
+  }
+
+  .secundario {
+    --mat-button-outlined-label-text-color: var(--mat-sys-on-primary);
+    --mat-button-outlined-outline-color: rgba(255, 255, 255, 0.6);
+  }
+}
+
+.columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 24px;
+}
+
+mat-card {
+  padding: 4px;
+}
+
+.goleadores ol {
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 4px;
+  }
+}
+
+.posicion {
+  width: 20px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.jugador {
+  flex: 1;
+  color: inherit;
+  text-decoration: none;
+
+  small {
+    display: block;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.noticia {
+  margin-bottom: 12px;
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .columnas {
+    grid-template-columns: 1fr;
+  }
+}

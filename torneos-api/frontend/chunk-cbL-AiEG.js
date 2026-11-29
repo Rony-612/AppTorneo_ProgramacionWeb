@@ -1,0 +1,1 @@
+import{Xn as ll}from"./main-ZMQOQXND.js";var e={programado:`Programado`,jugado:`Finalizado`,suspendido:`Suspendido`,reprogramado:`Reprogramado`};var t=class o{transform(r){return e[r]??r}static ɵfac=function(i){return new(i||o)};static ɵpipe=ll({name:`estadoPartido`,type:o,pure:!0})};export{t};

@@ -1,0 +1,46 @@
+<div class="pagina">
+  <header class="encabezado-pagina">
+    <h1>Tabla de goleo</h1>
+  </header>
+
+  @if (error()) {
+    <p class="error-carga">{{ error() }}</p>
+  } @else if (!tabla()) {
+    <app-cargando />
+  } @else if (!tabla()!.length) {
+    <p class="vacio"><mat-icon>sports_soccer</mat-icon>Todavía no hay goles registrados.</p>
+  } @else {
+    <div class="podio">
+      @for (fila of podio(); track fila.jugador.id; let i = $index) {
+        <a class="lugar" [class]="'lugar-' + (i + 1)" [routerLink]="['/jugadores', fila.jugador.id]">
+          <span class="medalla">{{ i + 1 }}</span>
+          <strong>{{ fila.jugador.nombre }}</strong>
+          <small>{{ fila.equipo?.nombre }}</small>
+          <span class="goles">{{ fila.goles }} {{ fila.goles === 1 ? 'gol' : 'goles' }}</span>
+        </a>
+      }
+    </div>
+
+    <div class="tabla-contenedor">
+      <table class="tabla">
+        <thead>
+          <tr><th class="num">#</th><th>Jugador</th><th>Equipo</th><th class="num">Goles</th></tr>
+        </thead>
+        <tbody>
+          @for (fila of tabla(); track fila.jugador.id; let i = $index) {
+            <tr>
+              <td class="num">{{ i + 1 }}</td>
+              <td><a [routerLink]="['/jugadores', fila.jugador.id]">{{ fila.jugador.nombre }}</a></td>
+              <td>
+                @if (fila.equipo) {
+                  <a [routerLink]="['/equipos', fila.equipo.id]">{{ fila.equipo.nombre }}</a>
+                }
+              </td>
+              <td class="num destacado">{{ fila.goles }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

@@ -1,0 +1,67 @@
+<div class="pagina">
+  <header class="encabezado-pagina">
+    <div>
+      <h1>Disponibilidad</h1>
+      <p>El generador de jornadas acomoda primero los partidos donde los dos equipos pueden jugar.</p>
+    </div>
+    <div class="semana">
+      <button matIconButton aria-label="Semana anterior" (click)="moverSemana(-7)"><mat-icon>chevron_left</mat-icon></button>
+      <span>Semana del {{ semana() | date: "d 'de' MMMM" }}</span>
+      <button matIconButton aria-label="Semana siguiente" (click)="moverSemana(7)"><mat-icon>chevron_right</mat-icon></button>
+    </div>
+  </header>
+
+  @if (error()) {
+    <p class="error-carga">{{ error() }}</p>
+  } @else if (!datos()) {
+    <app-cargando />
+  } @else {
+    @let d = datos()!;
+    <div class="contenido">
+      <mat-selection-list [multiple]="false" class="equipos" aria-label="Equipos"
+                          (selectionChange)="elegirEquipo($event.options[0].value)">
+        @for (fila of d.equipos; track fila.equipo.id) {
+          <mat-list-option [value]="fila.equipo.id" [selected]="fila.equipo.id === equipoId()">
+            <span matListItemTitle>{{ fila.equipo.nombre }}</span>
+            <span matListItemLine>{{ fila.slots.length }} horarios</span>
+          </mat-list-option>
+        }
+      </mat-selection-list>
+
+      @if (equipo(); as e) {
+        <div class="grid">
+          <h2>{{ e.equipo.nombre }}</h2>
+          <div class="tabla-contenedor">
+            <table class="tabla">
+              <thead>
+                <tr>
+                  <th>Hora</th>
+                  @for (dia of d.dias; track dia.dia) {
+                    <th class="num">{{ dia.etiqueta }} <small>{{ dia.fecha | date: 'd/MM' }}</small></th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (hora of d.horas; track hora.inicio) {
+                  <tr>
+                    <td>{{ hora.inicio }} – {{ hora.fin }}</td>
+                    @for (dia of d.dias; track dia.dia) {
+                      <td class="num">
+                        <mat-checkbox [checked]="seleccion().has(dia.dia + '|' + hora.inicio)"
+                                      [aria-label]="dia.etiqueta + ' ' + hora.inicio"
+                                      (change)="alternar(dia.dia, hora.inicio)" />
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="acciones" style="margin-top: 12px">
+            <button matButton="filled" [disabled]="guardando()" (click)="guardar()">Guardar</button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,49 @@
+<div class="pagina">
+  <header class="encabezado-pagina">
+    <div>
+      <h1>Canchas y árbitros</h1>
+      <p>Al crear un partido se asignan por defecto la primera cancha y el primer árbitro.</p>
+    </div>
+  </header>
+
+  @if (error()) {
+    <p class="error-carga">{{ error() }}</p>
+  } @else if (!registros()) {
+    <app-cargando />
+  } @else {
+    <div class="catalogos">
+      @for (s of secciones; track s.tipo) {
+        <mat-card appearance="outlined" class="tarjeta-admin">
+          <h2>{{ s.titulo }}</h2>
+          <ul>
+            @for (r of registros()![s.tipo]; track r.id) {
+              <li>
+                <span class="datos">{{ r.nombre }} <small class="texto-secundario">{{ r.extra }}</small></span>
+                <button matIconButton matTooltip="Editar" (click)="editar(s.tipo, r)"><mat-icon>edit</mat-icon></button>
+                <button matIconButton matTooltip="Eliminar" (click)="eliminar(s.tipo, r)"><mat-icon>delete</mat-icon></button>
+              </li>
+            } @empty {
+              <li class="texto-secundario">Sin registros.</li>
+            }
+          </ul>
+          <form class="edicion" (ngSubmit)="guardar(s.tipo)">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Nombre</mat-label>
+              <input matInput [(ngModel)]="edicion[s.tipo].nombre" [name]="s.tipo + '-nombre'" required />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ s.etiquetaExtra }}</mat-label>
+              <input matInput [(ngModel)]="edicion[s.tipo].extra" [name]="s.tipo + '-extra'" />
+            </mat-form-field>
+            <button matButton="tonal" type="submit" [disabled]="!edicion[s.tipo].nombre.trim()">
+              {{ edicion[s.tipo].id ? 'Guardar' : 'Agregar' }}
+            </button>
+            @if (edicion[s.tipo].id) {
+              <button matButton type="button" (click)="cancelar(s.tipo)">Cancelar</button>
+            }
+          </form>
+        </mat-card>
+      }
+    </div>
+  }
+</div>

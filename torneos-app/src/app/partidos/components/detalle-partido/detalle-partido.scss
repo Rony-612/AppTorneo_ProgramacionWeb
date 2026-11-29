@@ -1,0 +1,106 @@
+.contexto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.marcador {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 28px 16px;
+  border-radius: 20px;
+  background: var(--color-marino);
+  color: var(--mat-sys-on-primary);
+}
+
+.equipo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+  font: var(--mat-sys-title-medium);
+}
+
+.resultado {
+  font: var(--mat-sys-display-medium);
+
+  span {
+    opacity: 0.6;
+  }
+
+  .vs {
+    font: var(--mat-sys-headline-small);
+  }
+}
+
+.nota {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--mat-sys-surface-container);
+}
+
+.eventos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 20px 0;
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    &.derecha li {
+      flex-direction: row-reverse;
+      text-align: right;
+    }
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+  }
+
+  small {
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.gol {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.sin-eventos {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  margin: 24px 0 0;
+
+  dt {
+    font: var(--mat-sys-label-medium);
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  dd {
+    margin: 2px 0 0;
+  }
+}

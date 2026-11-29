@@ -1,0 +1,63 @@
+<div class="pagina">
+  <header class="encabezado-pagina">
+    <div>
+      <h1>Tabla de posiciones</h1>
+      <p>Los primeros {{ clasifican }} de cada grupo clasifican a cuartos de final.</p>
+    </div>
+  </header>
+
+  @if (error()) {
+    <p class="error-carga">{{ error() }}</p>
+  } @else if (!tablas()) {
+    <app-cargando />
+  } @else {
+    @for (tabla of tablas(); track tabla.grupoId) {
+      <section class="seccion">
+        <h2>Grupo {{ tabla.grupo }}</h2>
+        <div class="tabla-contenedor">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th class="num">#</th>
+                <th>Equipo</th>
+                <th class="num" title="Partidos jugados">PJ</th>
+                <th class="num" title="Ganados">PG</th>
+                <th class="num" title="Empatados">PE</th>
+                <th class="num" title="Perdidos">PP</th>
+                <th class="num" title="Goles a favor">GF</th>
+                <th class="num" title="Goles en contra">GC</th>
+                <th class="num" title="Diferencia de goles">DG</th>
+                <th class="num">Pts</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (fila of tabla.posiciones; track fila.equipo.id; let i = $index) {
+                <tr [class.clasifica]="i < clasifican">
+                  <td class="num">{{ i + 1 }}</td>
+                  <td>
+                    <a [routerLink]="['/equipos', fila.equipo.id]" class="equipo">
+                      <app-escudo [nombre]="fila.equipo.nombre" [url]="fila.equipo.escudoUrl" [tamano]="26" />
+                      {{ fila.equipo.nombre }}
+                    </a>
+                  </td>
+                  <td class="num">{{ fila.pj }}</td>
+                  <td class="num">{{ fila.pg }}</td>
+                  <td class="num">{{ fila.pe }}</td>
+                  <td class="num">{{ fila.pp }}</td>
+                  <td class="num">{{ fila.gf }}</td>
+                  <td class="num">{{ fila.gc }}</td>
+                  <td class="num">{{ fila.dg > 0 ? '+' + fila.dg : fila.dg }}</td>
+                  <td class="num destacado">{{ fila.pts }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="10" class="vacio">Este grupo no tiene equipos.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    } @empty {
+      <p class="vacio">Todavía no hay grupos configurados.</p>
+    }
+  }
+</div>

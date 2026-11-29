@@ -1,0 +1,101 @@
+.columnas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 20px;
+}
+
+.marcador {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  mat-form-field {
+    width: 140px;
+  }
+}
+
+.advertencia {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mat-sys-error);
+}
+
+.formulario-evento {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+
+  .jugador {
+    flex: 1 1 220px;
+  }
+
+  mat-form-field {
+    flex: 0 1 170px;
+  }
+
+  .corto {
+    flex: 0 1 100px;
+  }
+}
+
+.corto {
+  width: 140px;
+}
+
+.eventos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  .minuto {
+    width: 32px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  .nombre {
+    flex: 1;
+  }
+}
+
+.pase {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+
+  h3 {
+    margin: 0 0 4px;
+    font: var(--mat-sys-title-small);
+  }
+
+  mat-checkbox {
+    display: block;
+  }
+}
+
+.arbitraje {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+@media (max-width: 600px) {
+  .columnas {
+    grid-template-columns: 1fr;
+  }
+
+  .pase {
+    grid-template-columns: 1fr;
+  }
+}

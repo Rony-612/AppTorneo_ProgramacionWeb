@@ -1,0 +1,45 @@
+<div class="pagina">
+  <header class="encabezado-pagina">
+    <div>
+      <h1>Equipos y jugadores</h1>
+      <p>Da clic en un equipo para administrar su plantel y documentos.</p>
+    </div>
+    <button matButton="filled" (click)="abrirFormulario()"><mat-icon>add</mat-icon> Nuevo equipo</button>
+  </header>
+
+  @if (error()) {
+    <p class="error-carga">{{ error() }}</p>
+  } @else if (!equipos()) {
+    <app-cargando />
+  } @else {
+    <div class="tabla-contenedor">
+      <table class="tabla">
+        <thead>
+          <tr><th>Equipo</th><th>Grupo</th><th>Capitán</th><th>Correo</th><th class="num">Jugadores</th><th></th></tr>
+        </thead>
+        <tbody>
+          @for (equipo of equipos(); track equipo.id) {
+            <tr class="seleccionable" [routerLink]="['/admin/equipos', equipo.id]">
+              <td>
+                <span style="display: inline-flex; align-items: center; gap: 10px">
+                  <app-escudo [nombre]="equipo.nombre" [url]="equipo.escudoUrl" [tamano]="28" />
+                  {{ equipo.nombre }}
+                </span>
+              </td>
+              <td>{{ equipo.grupo ?? '—' }}</td>
+              <td>{{ equipo.capitan ?? '—' }}</td>
+              <td class="texto-secundario">{{ equipo.correoContacto ?? '—' }}</td>
+              <td class="num">{{ equipo.totalJugadores }}</td>
+              <td class="acciones-celda" (click)="$event.stopPropagation()">
+                <button matIconButton matTooltip="Editar" (click)="abrirFormulario(equipo)"><mat-icon>edit</mat-icon></button>
+                <button matIconButton matTooltip="Eliminar" (click)="eliminar(equipo)"><mat-icon>delete</mat-icon></button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="vacio">No hay equipos registrados.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

@@ -1,0 +1,15 @@
+.equipo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+tr.clasifica td:first-child {
+  box-shadow: inset 4px 0 0 var(--mat-sys-tertiary-fixed-dim);
+}

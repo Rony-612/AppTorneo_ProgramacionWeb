@@ -1,0 +1,78 @@
+.partido {
+  display: grid;
+  grid-template-columns: 92px 1fr 72px 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.15s;
+
+  &:hover {
+    background: var(--mat-sys-surface-container-high);
+  }
+}
+
+.fecha {
+  display: flex;
+  flex-direction: column;
+  font: var(--mat-sys-label-medium);
+  color: var(--mat-sys-on-surface-variant);
+  text-transform: capitalize;
+}
+
+.equipo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+
+  &.local {
+    justify-content: flex-end;
+    text-align: right;
+  }
+}
+
+.nombre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.marcador {
+  text-align: center;
+
+  strong {
+    font: var(--mat-sys-title-medium);
+  }
+}
+
+.vs {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.estado.suspendido {
+  font: var(--mat-sys-label-small);
+  color: var(--mat-sys-error);
+}
+
+.partido.sin-fecha {
+  grid-template-columns: 1fr 72px 1fr;
+}
+
+@media (max-width: 600px) {
+  .partido {
+    grid-template-columns: 1fr 56px 1fr;
+  }
+
+  .fecha {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  .equipo app-escudo {
+    display: none;
+  }
+}

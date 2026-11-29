@@ -1,0 +1,1 @@
+import{ot as An}from"./main-ZMQOQXND.js";function i(r,o=`Ocurrió un error.`){if(!(r instanceof An))return o;if(r.status===0)return`No hay conexión con el servidor.`;let n=r.error;return n?.errores?Object.values(n.errores).flat().join(` `):n?.mensaje??o}export{i as t};

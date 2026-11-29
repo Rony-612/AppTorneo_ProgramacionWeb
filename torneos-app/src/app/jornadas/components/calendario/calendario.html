@@ -1,0 +1,26 @@
+<div class="pagina">
+  <header class="encabezado-pagina">
+    <div>
+      <h1>Calendario</h1>
+      <p>Los partidos se juegan martes, miércoles y jueves de 10:00 a 16:00 en una sola cancha.</p>
+    </div>
+  </header>
+
+  @if (error()) {
+    <p class="error-carga">{{ error() }}</p>
+  } @else if (!jornadas()) {
+    <app-cargando />
+  } @else {
+    @for (jornada of jornadas(); track jornada.id) {
+      <section class="seccion">
+        <h2>
+          Jornada {{ jornada.numero }}
+          <small>(del {{ jornada.grid.dias[0].fecha | date: 'd' }} al {{ ultimoDia(jornada) | date: "d 'de' MMMM" }})</small>
+        </h2>
+        <app-tabla-jornada [grid]="jornada.grid" />
+      </section>
+    } @empty {
+      <p class="vacio">Aún no se publica ninguna jornada.</p>
+    }
+  }
+</div>

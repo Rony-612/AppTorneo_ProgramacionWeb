@@ -1,0 +1,41 @@
+.fondo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 16px;
+  box-sizing: border-box;
+  background:
+    var(--lineas-cancha) no-repeat center / min(900px, 92vw) auto,
+    linear-gradient(135deg, var(--color-marino) 0%, var(--color-marino-oscuro) 100%);
+  // las lineas quedan tenues detras de la tarjeta
+  background-blend-mode: soft-light, normal;
+}
+
+.tarjeta {
+  width: 100%;
+  max-width: 400px;
+  overflow: hidden;
+  background: var(--mat-sys-surface);
+}
+
+[matCardAvatar] {
+  color: var(--mat-sys-primary);
+  font-size: 40px;
+  width: 40px;
+  height: 40px;
+}
+
+mat-card-content {
+  display: flex;
+  flex-direction: column;
+  padding-top: 16px;
+}
+
+mat-card-actions {
+  padding: 8px 16px 16px;
+}
+
+.espacio {
+  flex: 1;
+}

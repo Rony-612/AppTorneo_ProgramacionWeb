@@ -1,0 +1,292 @@
+@host = http://localhost:5001/api
+# Pegar aqui el token que regresa el login
+@token =
+
+### Login
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "organizadora@dcea.ugto.mx",
+  "password": "admin123"
+}
+
+### Perfil
+GET {{host}}/auth/perfil
+Authorization: Bearer {{token}}
+
+### Inicio
+GET {{host}}/inicio
+
+### Equipos
+GET {{host}}/equipos
+
+### Equipo por id
+GET {{host}}/equipos/1
+
+### Crear equipo
+POST {{host}}/equipos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Turismo FC",
+  "capitan": "Ana López",
+  "correoContacto": "ana.lopez@ugto.mx",
+  "grupoId": 1
+}
+
+### Editar equipo
+PUT {{host}}/equipos/13
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Turismo United",
+  "grupoId": 2
+}
+
+### Eliminar equipo
+DELETE {{host}}/equipos/13
+Authorization: Bearer {{token}}
+
+### Jugadores de un equipo
+GET {{host}}/jugadores?equipoId=1
+Authorization: Bearer {{token}}
+
+### Crear jugador
+POST {{host}}/jugadores
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Luis Rojas",
+  "equipoId": 1,
+  "numeroPlayera": 10,
+  "nua": "123456",
+  "licenciatura": "LTUR"
+}
+
+### Documentos del jugador
+PATCH {{host}}/jugadores/1/documentos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "inscripcionPagada": true,
+  "seguroPagado": true
+}
+
+### Tabla de posiciones
+GET {{host}}/grupos/posiciones
+
+### Agregar equipo a grupo
+POST {{host}}/grupos/1/equipos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "equipoId": 13
+}
+
+### Jornadas publicadas
+GET {{host}}/jornadas
+
+### Proximos partidos
+GET {{host}}/partidos?estado=programado&limite=5
+
+### Detalle de partido
+GET {{host}}/partidos/1
+
+### Goleadores
+GET {{host}}/estadisticas/goleadores?limite=10
+
+### Llaves
+GET {{host}}/llaves
+
+### Noticias
+GET {{host}}/noticias
+
+### Crear noticia
+POST {{host}}/noticias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "titulo": "Se reprograma la jornada 3",
+  "contenido": "Por el evento de aniversario los partidos del jueves pasan al martes siguiente."
+}
+
+### ---------- Panel de administracion ----------
+
+### Resumen del dashboard
+GET {{host}}/resumen
+Authorization: Bearer {{token}}
+
+### Disponibilidad de la semana
+GET {{host}}/disponibilidad?semana=2026-08-17
+Authorization: Bearer {{token}}
+
+### Guardar disponibilidad de un equipo
+PUT {{host}}/disponibilidad/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "semana": "2026-08-17",
+  "slots": [
+    { "dia": "martes", "hora": "10:00" },
+    { "dia": "jueves", "hora": "12:00" }
+  ]
+}
+
+### Generar jornada de la semana
+POST {{host}}/jornadas/generar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "semana": "2026-08-17"
+}
+
+### Publicar jornada
+POST {{host}}/jornadas/2/publicar
+Authorization: Bearer {{token}}
+
+### PDF para arbitros
+GET {{host}}/jornadas/2/pdf
+Authorization: Bearer {{token}}
+
+### Crear partido
+POST {{host}}/partidos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "jornadaId": 2,
+  "equipoLocalId": 1,
+  "equipoVisitanteId": 3,
+  "fecha": "2026-08-20",
+  "hora": "15:00"
+}
+
+### Registrar resultado
+PUT {{host}}/partidos/1/resultado
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "resultadoLocal": 2,
+  "resultadoVisitante": 1
+}
+
+### Registrar goles
+POST {{host}}/partidos/1/eventos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "jugadorId": 1,
+  "tipoEvento": "gol",
+  "minuto": 23,
+  "cantidad": 1
+}
+
+### Pase de lista
+PUT {{host}}/partidos/1/pase-de-lista
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "jugadorIds": [1, 2, 3, 9, 10]
+}
+
+### Suspender partido
+POST {{host}}/partidos/1/suspender
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nota": "Suspendido por lluvia"
+}
+
+### Pendientes
+GET {{host}}/partidos?estado=suspendido&admin=true
+Authorization: Bearer {{token}}
+
+### Horarios libres de una jornada
+GET {{host}}/jornadas/2/horarios-libres
+Authorization: Bearer {{token}}
+
+### Reprogramar pendiente
+POST {{host}}/partidos/3/reprogramar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "jornadaId": 2,
+  "dia": "miercoles",
+  "hora": "15:00"
+}
+
+### Pago de arbitraje
+PATCH {{host}}/partidos/1/arbitraje
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "arbitrajePagadoLocal": true,
+  "arbitrajePagadoVisitante": false
+}
+
+### Pagos de cancha
+PUT {{host}}/pagos-cancha/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "pago1": true,
+  "pago2": true,
+  "pago3": false,
+  "pago4": false
+}
+
+### Estado de las llaves
+GET {{host}}/llaves/estado
+Authorization: Bearer {{token}}
+
+### Generar cuartos de final
+POST {{host}}/llaves/cuartos
+Authorization: Bearer {{token}}
+
+### Generar semifinales (con ganador de un empate)
+POST {{host}}/llaves/semifinales
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "ganadores": { "19": 9 }
+}
+
+### Canchas
+GET {{host}}/catalogos/canchas
+
+### Crear arbitro
+POST {{host}}/catalogos/arbitros
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "María Gómez",
+  "contacto": "maria.gomez@example.com"
+}
+
+### Publicar aviso de objeto perdido
+POST {{host}}/avisos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "titulo": "Termo azul",
+  "ubicacion": "Banca del equipo local"
+}

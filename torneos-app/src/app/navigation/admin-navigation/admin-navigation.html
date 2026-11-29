@@ -1,0 +1,58 @@
+@let isHandset = this.isHandset();
+
+<mat-sidenav-container class="sidenav-container">
+  <mat-sidenav
+    #drawer
+    class="sidenav"
+    fixedInViewport
+    [attr.role]="isHandset ? 'dialog' : 'navigation'"
+    [mode]="isHandset ? 'over' : 'side'"
+    [opened]="isHandset === false"
+  >
+    <mat-toolbar>Administración</mat-toolbar>
+    <mat-nav-list>
+      @for (seccion of menu; track $index) {
+        @if (seccion.titulo) {
+          <h3 matSubheader>{{ seccion.titulo }}</h3>
+        }
+        @for (opcion of seccion.opciones; track opcion.ruta) {
+          <a mat-list-item [routerLink]="opcion.ruta" routerLinkActive="activo"
+             [routerLinkActiveOptions]="{ exact: opcion.ruta === '/admin' }"
+             (click)="isHandset && drawer.close()">
+            <mat-icon matListItemIcon>{{ opcion.icono }}</mat-icon>
+            <span matListItemTitle>{{ opcion.etiqueta }}</span>
+          </a>
+        }
+      }
+      <mat-divider />
+      <a mat-list-item routerLink="/">
+        <mat-icon matListItemIcon>public</mat-icon>
+        <span matListItemTitle>Ver sitio público</span>
+      </a>
+    </mat-nav-list>
+  </mat-sidenav>
+  <mat-sidenav-content>
+    <mat-toolbar class="barra">
+      @if (isHandset) {
+        <button type="button" aria-label="Abrir menú" matIconButton (click)="drawer.toggle()">
+          <mat-icon aria-label="Side nav toggle icon">menu</mat-icon>
+        </button>
+      }
+      <span>Torneo DCEA · Panel</span>
+      <span class="espacio"></span>
+      <button matButton [matMenuTriggerFor]="menuUsuario" class="usuario">
+        <mat-icon>account_circle</mat-icon>
+        {{ auth.usuario()?.nombre }}
+      </button>
+      <mat-menu #menuUsuario="matMenu">
+        <button mat-menu-item (click)="auth.logout()">
+          <mat-icon>logout</mat-icon>
+          <span>Cerrar sesión</span>
+        </button>
+      </mat-menu>
+    </mat-toolbar>
+    <main class="contenido">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

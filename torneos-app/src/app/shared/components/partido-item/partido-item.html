@@ -1,0 +1,26 @@
+@let p = partido();
+<a class="partido" [class.sin-fecha]="!mostrarFecha()" [routerLink]="['/partidos', p.id]">
+  @if (mostrarFecha()) {
+    <div class="fecha">
+      <span>{{ p.fecha | date: 'EEE d MMM' }}</span>
+      <span>{{ p.hora }}</span>
+    </div>
+  }
+  <div class="equipo local">
+    <span class="nombre">{{ p.equipoLocal.nombre }}</span>
+    <app-escudo [nombre]="p.equipoLocal.nombre" [url]="p.equipoLocal.escudoUrl" [tamano]="28" />
+  </div>
+  <div class="marcador">
+    @if (p.estado === 'jugado') {
+      <strong>{{ p.resultadoLocal }} - {{ p.resultadoVisitante }}</strong>
+    } @else if (p.estado === 'suspendido') {
+      <span class="estado suspendido">{{ p.estado | estadoPartido }}</span>
+    } @else {
+      <span class="vs">vs</span>
+    }
+  </div>
+  <div class="equipo visitante">
+    <app-escudo [nombre]="p.equipoVisitante.nombre" [url]="p.equipoVisitante.escudoUrl" [tamano]="28" />
+    <span class="nombre">{{ p.equipoVisitante.nombre }}</span>
+  </div>
+</a>

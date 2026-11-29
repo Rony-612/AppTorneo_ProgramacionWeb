@@ -1,0 +1,54 @@
+<div class="pagina">
+  <a matButton routerLink="/admin/equipos"><mat-icon>arrow_back</mat-icon> Equipos</a>
+
+  <header class="encabezado-pagina">
+    <div>
+      <h1>{{ equipo()?.nombre ?? 'Equipo' }}</h1>
+      @if (jugadores()) {
+        <p>{{ jugadores()!.length }} jugadores · {{ documentosCompletos() }} con documentación completa</p>
+      }
+    </div>
+    <button matButton="filled" (click)="abrirFormulario()"><mat-icon>person_add</mat-icon> Agregar jugador</button>
+  </header>
+
+  @if (error()) {
+    <p class="error-carga">{{ error() }}</p>
+  } @else if (!jugadores()) {
+    <app-cargando />
+  } @else {
+    <div class="tabla-contenedor">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th class="num">No.</th><th>Nombre</th><th>NUA</th><th>Licenciatura</th>
+            <th class="num">Inscripción</th><th class="num">Seguro</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (jugador of jugadores(); track jugador.id) {
+            <tr>
+              <td class="num">{{ jugador.numeroPlayera ?? '–' }}</td>
+              <td>{{ jugador.nombre }}</td>
+              <td>{{ jugador.nua ?? '' }}</td>
+              <td>{{ jugador.licenciatura ?? '' }}</td>
+              <td class="num">
+                <mat-checkbox [checked]="!!jugador.inscripcionPagada" [aria-label]="'Inscripción de ' + jugador.nombre"
+                              (change)="cambiarDocumento(jugador, 'inscripcionPagada', $event.checked)" />
+              </td>
+              <td class="num">
+                <mat-checkbox [checked]="!!jugador.seguroPagado" [aria-label]="'Seguro de ' + jugador.nombre"
+                              (change)="cambiarDocumento(jugador, 'seguroPagado', $event.checked)" />
+              </td>
+              <td class="acciones-celda">
+                <button matIconButton matTooltip="Editar" (click)="abrirFormulario(jugador)"><mat-icon>edit</mat-icon></button>
+                <button matIconButton matTooltip="Eliminar" (click)="eliminar(jugador)"><mat-icon>delete</mat-icon></button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="7" class="vacio">Este equipo no tiene jugadores.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

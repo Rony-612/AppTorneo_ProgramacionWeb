@@ -1,0 +1,84 @@
+<div class="pagina">
+  <header class="encabezado-pagina">
+    <div>
+      <h1>Hola, {{ auth.usuario()?.nombre }}</h1>
+      <p>Resumen del torneo</p>
+    </div>
+  </header>
+
+  @if (error()) {
+    <p class="error-carga">{{ error() }}</p>
+  } @else if (!resumen()) {
+    <app-cargando />
+  } @else {
+    @let r = resumen()!;
+    <div class="indicadores">
+      <mat-card appearance="outlined"><mat-icon>groups</mat-icon><strong>{{ r.equipos }}</strong><span>Equipos</span></mat-card>
+      <mat-card appearance="outlined"><mat-icon>person</mat-icon><strong>{{ r.jugadores }}</strong><span>Jugadores</span></mat-card>
+      <mat-card appearance="outlined"><mat-icon>sports_soccer</mat-icon><strong>{{ r.partidosJugados }}</strong><span>Partidos jugados</span></mat-card>
+      <mat-card appearance="outlined" [class.alerta]="r.partidosPendientes > 0" routerLink="/admin/pendientes" class="enlace">
+        <mat-icon>event_busy</mat-icon><strong>{{ r.partidosPendientes }}</strong><span>Pendientes por reprogramar</span>
+      </mat-card>
+    </div>
+
+    <div class="columnas">
+      <section class="seccion">
+        <h2>Fase de grupos</h2>
+        <mat-card appearance="outlined" class="bloque">
+          <p>{{ r.faseRegular.jugados }} de {{ r.faseRegular.esperados }} partidos jugados</p>
+          <mat-progress-bar mode="determinate" [value]="avance(r)" />
+          @if (r.faseRegular.problema) {
+            <p class="aviso">{{ r.faseRegular.problema }}</p>
+          } @else if (r.faseRegular.listo && !r.llavesGeneradas) {
+            <p class="aviso">La fase de grupos terminó: ya puedes generar las llaves.</p>
+          } @else if (r.llavesGeneradas) {
+            <p>Las llaves de la fase final ya están generadas.</p>
+          }
+        </mat-card>
+
+        <h2>Jornadas</h2>
+        <mat-card appearance="outlined" class="bloque">
+          <ul class="jornadas">
+            @for (j of r.jornadas; track j.id) {
+              <li>
+                <a [routerLink]="['/admin/jornadas', j.id]">Jornada {{ j.numero }}</a>
+                <small>{{ j.fechaReferencia | date: "'semana del' d MMM" }} · {{ j.totalPartidos }} partidos</small>
+                <span class="chip" [class]="j.estado">{{ j.estado === 'publicada' ? 'Publicada' : 'Borrador' }}</span>
+              </li>
+            } @empty {
+              <li>No hay jornadas creadas.</li>
+            }
+          </ul>
+        </mat-card>
+      </section>
+
+      <section class="seccion">
+        <h2>Pendientes administrativos</h2>
+        <mat-card appearance="outlined" class="bloque">
+          <ul class="pendientes">
+            <li [class.ok]="!r.jornadaBorrador" [routerLink]="r.jornadaBorrador ? ['/admin/jornadas', r.jornadaBorrador.id] : '/admin/jornadas'">
+              <mat-icon>{{ r.jornadaBorrador ? 'edit_calendar' : 'check_circle' }}</mat-icon>
+              @if (r.jornadaBorrador) {
+                Jornada {{ r.jornadaBorrador.numero }} en borrador, falta publicarla
+              } @else {
+                Sin jornadas en borrador
+              }
+            </li>
+            <li [class.ok]="!r.arbitrajesPendientes" routerLink="/admin/arbitrajes">
+              <mat-icon>{{ r.arbitrajesPendientes ? 'payments' : 'check_circle' }}</mat-icon>
+              {{ r.arbitrajesPendientes }} cobros de arbitraje sin pagar
+            </li>
+            <li [class.ok]="!r.equiposConPagosCanchaIncompletos" routerLink="/admin/pagos-cancha">
+              <mat-icon>{{ r.equiposConPagosCanchaIncompletos ? 'stadium' : 'check_circle' }}</mat-icon>
+              {{ r.equiposConPagosCanchaIncompletos }} equipos con pagos de cancha incompletos
+            </li>
+            <li [class.ok]="!r.avisosAbiertos" routerLink="/admin/avisos">
+              <mat-icon>{{ r.avisosAbiertos ? 'help_center' : 'check_circle' }}</mat-icon>
+              {{ r.avisosAbiertos }} objetos perdidos sin entregar
+            </li>
+          </ul>
+        </mat-card>
+      </section>
+    </div>
+  }
+</div>

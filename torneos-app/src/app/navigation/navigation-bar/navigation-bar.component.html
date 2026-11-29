@@ -1,0 +1,55 @@
+@let compacto = esCompacto();
+
+<mat-sidenav-container class="sidenav-container">
+  <mat-sidenav #drawer class="sidenav" fixedInViewport mode="over" role="dialog" [opened]="false">
+    <mat-toolbar>Menú</mat-toolbar>
+    <!-- enlaces simples en lugar de mat-nav-list: MatListModule arrastra @angular/forms al bundle inicial -->
+    <nav class="menu-lateral" aria-label="Secciones">
+      @for (opcion of menu; track opcion.ruta) {
+        <a [routerLink]="opcion.ruta" routerLinkActive="activo"
+           [routerLinkActiveOptions]="{ exact: opcion.ruta === '/' }" (click)="drawer.close()">
+          <mat-icon>{{ opcion.icono }}</mat-icon>
+          {{ opcion.etiqueta }}
+        </a>
+      }
+      <a routerLink="/admin" (click)="drawer.close()">
+        <mat-icon>admin_panel_settings</mat-icon>
+        {{ auth.sesionIniciada() ? 'Panel de administración' : 'Administración' }}
+      </a>
+    </nav>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <mat-toolbar class="barra">
+      @if (compacto) {
+        <button type="button" aria-label="Abrir menú" matIconButton (click)="drawer.toggle()">
+          <mat-icon>menu</mat-icon>
+        </button>
+      }
+      <a routerLink="/" class="marca">
+        <mat-icon>sports_soccer</mat-icon>
+        <span>Torneo DCEA</span>
+      </a>
+      <span class="espacio"></span>
+      @if (!compacto) {
+        <nav class="enlaces" aria-label="Secciones">
+          @for (opcion of menu.slice(1); track opcion.ruta) {
+            <a matButton [routerLink]="opcion.ruta" routerLinkActive="activo">{{ opcion.etiqueta }}</a>
+          }
+        </nav>
+      }
+      <a matIconButton routerLink="/admin" aria-label="Administración" title="Administración">
+        <mat-icon>admin_panel_settings</mat-icon>
+      </a>
+    </mat-toolbar>
+
+    <main class="contenido sitio-publico">
+      <router-outlet />
+    </main>
+
+    <footer class="pie">
+      <mat-icon>sports_soccer</mat-icon>
+      <span>Torneo Interno de Fútbol · DCEA, Universidad de Guanajuato</span>
+    </footer>
+  </mat-sidenav-content>
+</mat-sidenav-container>

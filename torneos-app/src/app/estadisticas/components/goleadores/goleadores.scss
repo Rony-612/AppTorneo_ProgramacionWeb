@@ -1,0 +1,51 @@
+.podio {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.lugar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 20px 12px;
+  border-radius: 16px;
+  background: var(--mat-sys-surface-container);
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+
+  &.lugar-1 {
+    background: var(--mat-sys-tertiary-container);
+    color: var(--mat-sys-on-tertiary-container);
+  }
+
+  small {
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.medalla {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-marino);
+  color: var(--mat-sys-on-primary);
+  font: var(--mat-sys-title-medium);
+}
+
+.goles {
+  margin-top: 6px;
+  font: var(--mat-sys-title-large);
+}
+
+@media (max-width: 600px) {
+  .podio {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,4 @@
+.DS_Store
+# proyectos originales de la materia (no van en el repo)
+*.zip
+.claude/

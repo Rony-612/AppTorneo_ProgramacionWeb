@@ -1,0 +1,68 @@
+<div class="contenedor-tabla">
+  <table>
+    <thead>
+      <tr>
+        <th class="col-hora">Hora</th>
+        @for (dia of grid().dias; track dia.dia) {
+          <th>
+            <span class="dia">{{ dia.etiqueta }}</span>
+            <span class="fecha">{{ dia.fecha | date: 'd MMM' }}</span>
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (hora of grid().horas; track hora.inicio) {
+        <tr>
+          <td class="col-hora">{{ hora.inicio }}<br /><small>{{ hora.fin }}</small></td>
+          @for (dia of grid().dias; track dia.dia) {
+            @let p = partidoEn(dia.dia, hora.inicio);
+            <td>
+              @if (p) {
+                <ng-template #contenido>
+                  <span class="equipo">{{ p.equipoLocal.nombre }}</span>
+                  @if (p.estado === 'jugado') {
+                    <span class="resultado">{{ p.resultadoLocal }} - {{ p.resultadoVisitante }}</span>
+                  } @else if (p.estado !== 'programado') {
+                    <span class="etiqueta" [class]="p.estado">{{ p.estado | estadoPartido }}</span>
+                  } @else {
+                    <span class="vs">vs</span>
+                  }
+                  <span class="equipo">{{ p.equipoVisitante.nombre }}</span>
+                </ng-template>
+                @if (modoAdmin()) {
+                  <button type="button" class="celda" (click)="seleccionar.emit(p)">
+                    <ng-container [ngTemplateOutlet]="contenido" />
+                  </button>
+                } @else {
+                  <a class="celda" [routerLink]="['/partidos', p.id]">
+                    <ng-container [ngTemplateOutlet]="contenido" />
+                  </a>
+                }
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (grid().otros.length) {
+  <p class="otros-titulo">Fuera del horario regular</p>
+  <ul class="otros">
+    @for (p of grid().otros; track p.id) {
+      <li>
+        {{ p.fecha | date: 'EEE d MMM' }} {{ p.hora }} —
+        @if (modoAdmin()) {
+          <button type="button" class="enlace" (click)="seleccionar.emit(p)">
+            {{ p.equipoLocal.nombre }} vs {{ p.equipoVisitante.nombre }}
+          </button>
+        } @else {
+          <a [routerLink]="['/partidos', p.id]">{{ p.equipoLocal.nombre }} vs {{ p.equipoVisitante.nombre }}</a>
+        }
+        ({{ p.estado | estadoPartido }})
+      </li>
+    }
+  </ul>
+}

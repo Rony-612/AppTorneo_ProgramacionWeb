@@ -1,0 +1,152 @@
+<div class="pagina">
+  @if (partido(); as p) {
+    <a matButton [routerLink]="['/admin/jornadas', p.jornadaId]"><mat-icon>arrow_back</mat-icon> Jornada {{ p.jornada }}</a>
+  }
+
+  @if (error()) {
+    <p class="error-carga">{{ error() }}</p>
+  } @else if (!partido()) {
+    <app-cargando />
+  } @else {
+    @let p = partido()!;
+    <header class="encabezado-pagina">
+      <div>
+        <h1>{{ p.equipoLocal.nombre }} vs {{ p.equipoVisitante.nombre }}</h1>
+        <p>
+          {{ p.fecha | date: "EEEE d 'de' MMMM" }} · {{ p.hora }} · {{ p.cancha ?? 'Sin cancha' }}
+          <span class="chip" [class]="p.estado">{{ p.estado | estadoPartido }}</span>
+          @if (p.jornadaEstado === 'borrador') { <span class="chip borrador">Jornada en borrador</span> }
+        </p>
+        @if (p.nota) { <p>{{ p.nota }}</p> }
+      </div>
+      @if (p.estado !== 'jugado' && p.estado !== 'suspendido') {
+        <button matButton="outlined" (click)="suspender()"><mat-icon>event_busy</mat-icon> Suspender</button>
+      }
+    </header>
+
+    <div class="columnas">
+      <div>
+        <mat-card appearance="outlined" class="tarjeta-admin">
+          <h2>Resultado</h2>
+          @if (p.estado === 'suspendido') {
+            <p class="texto-secundario">El partido está suspendido. Reprográmalo desde Pendientes para capturar el resultado.</p>
+          } @else {
+            <form [formGroup]="formResultado" (ngSubmit)="guardarResultado()" class="marcador">
+              <mat-form-field appearance="outline">
+                <mat-label>{{ p.equipoLocal.nombre }}</mat-label>
+                <input matInput type="number" min="0" formControlName="resultadoLocal" />
+              </mat-form-field>
+              <span>-</span>
+              <mat-form-field appearance="outline">
+                <mat-label>{{ p.equipoVisitante.nombre }}</mat-label>
+                <input matInput type="number" min="0" formControlName="resultadoVisitante" />
+              </mat-form-field>
+              <button matButton="filled" type="submit">Guardar</button>
+            </form>
+            @if (p.estado === 'jugado' && (golesRegistrados().local !== p.resultadoLocal || golesRegistrados().visitante !== p.resultadoVisitante)) {
+              <p class="advertencia">
+                <mat-icon>warning</mat-icon>
+                Los goles registrados ({{ golesRegistrados().local }} - {{ golesRegistrados().visitante }}) no coinciden con el marcador.
+              </p>
+            }
+          }
+        </mat-card>
+
+        <mat-card appearance="outlined" class="tarjeta-admin">
+          <h2>Goles y tarjetas</h2>
+          @if (paseDeLista(); as pase) {
+            <form [formGroup]="formEvento" (ngSubmit)="agregarEvento()" class="formulario-evento">
+              <mat-form-field appearance="outline" class="jugador">
+                <mat-label>Jugador</mat-label>
+                <mat-select formControlName="jugadorId">
+                  <mat-optgroup [label]="pase.local.equipo.nombre">
+                    @for (j of pase.local.jugadores; track j.id) {
+                      <mat-option [value]="j.id">{{ j.numeroPlayera ?? '–' }} · {{ j.nombre }}</mat-option>
+                    }
+                  </mat-optgroup>
+                  <mat-optgroup [label]="pase.visitante.equipo.nombre">
+                    @for (j of pase.visitante.jugadores; track j.id) {
+                      <mat-option [value]="j.id">{{ j.numeroPlayera ?? '–' }} · {{ j.nombre }}</mat-option>
+                    }
+                  </mat-optgroup>
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Tipo</mat-label>
+                <mat-select formControlName="tipoEvento">
+                  @for (tipo of tiposEvento; track tipo) {
+                    <mat-option [value]="tipo">{{ etiquetasEvento[tipo] }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="corto">
+                <mat-label>Minuto</mat-label>
+                <input matInput type="number" min="0" formControlName="minuto" />
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="corto">
+                <mat-label>Cantidad</mat-label>
+                <input matInput type="number" min="1" max="20" formControlName="cantidad" />
+              </mat-form-field>
+              <button matButton="tonal" type="submit"><mat-icon>add</mat-icon> Agregar</button>
+            </form>
+          }
+          <ul class="eventos">
+            @for (e of eventos(); track e.id) {
+              <li>
+                <span class="minuto">{{ e.minuto !== null ? e.minuto + "'" : '' }}</span>
+                @switch (e.tipoEvento) {
+                  @case ('gol') { <mat-icon>sports_soccer</mat-icon> }
+                  @case ('asistencia') { <mat-icon>handshake</mat-icon> }
+                  @case ('tarjeta_amarilla') { <span class="tarjeta-amarilla"></span> }
+                  @case ('tarjeta_roja') { <span class="tarjeta-roja"></span> }
+                }
+                <span class="nombre">{{ e.jugador }}</span>
+                <small class="texto-secundario">{{ e.equipoId === p.equipoLocal.id ? p.equipoLocal.nombre : p.equipoVisitante.nombre }}</small>
+                <button matIconButton matTooltip="Quitar" (click)="eliminarEvento(e)"><mat-icon>close</mat-icon></button>
+              </li>
+            } @empty {
+              <li class="texto-secundario">Sin goles ni tarjetas registrados.</li>
+            }
+          </ul>
+        </mat-card>
+      </div>
+
+      <div>
+        <mat-card appearance="outlined" class="tarjeta-admin">
+          <h2>Pase de lista <small class="texto-secundario">({{ presentes().size }} presentes)</small></h2>
+          @if (paseDeLista(); as pase) {
+            <div class="pase">
+              @for (lado of [pase.local, pase.visitante]; track lado.equipo.id) {
+                <div>
+                  <h3>{{ lado.equipo.nombre }}</h3>
+                  @for (j of lado.jugadores; track j.id) {
+                    <mat-checkbox [checked]="presentes().has(j.id)" (change)="cambiarPresente(j.id, $event.checked)">
+                      {{ j.numeroPlayera ?? '–' }} · {{ j.nombre }}
+                    </mat-checkbox>
+                  } @empty {
+                    <p class="texto-secundario">Sin jugadores registrados.</p>
+                  }
+                </div>
+              }
+            </div>
+            <button matButton="tonal" (click)="guardarPaseDeLista()">Guardar pase de lista</button>
+          }
+        </mat-card>
+
+        <mat-card appearance="outlined" class="tarjeta-admin">
+          <h2>Arbitraje</h2>
+          <div class="arbitraje">
+            <mat-checkbox [(ngModel)]="arbitraje.local">Pagó {{ p.equipoLocal.nombre }}</mat-checkbox>
+            <mat-checkbox [(ngModel)]="arbitraje.visitante">Pagó {{ p.equipoVisitante.nombre }}</mat-checkbox>
+            <mat-form-field appearance="outline" class="corto">
+              <mat-label>Costo por equipo</mat-label>
+              <span matTextPrefix>$&nbsp;</span>
+              <input matInput type="number" min="0" [(ngModel)]="arbitraje.costo" />
+            </mat-form-field>
+          </div>
+          <button matButton="tonal" (click)="guardarArbitraje()">Guardar arbitraje</button>
+        </mat-card>
+      </div>
+    </div>
+  }
+</div>

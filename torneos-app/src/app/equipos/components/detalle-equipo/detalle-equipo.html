@@ -1,0 +1,68 @@
+<div class="pagina">
+  @if (error()) {
+    <p class="error-carga">{{ error() }}</p>
+  } @else if (!equipo()) {
+    <app-cargando />
+  } @else {
+    @let e = equipo()!;
+    <header class="cabecera">
+      <app-escudo [nombre]="e.nombre" [url]="e.escudoUrl" [tamano]="72" />
+      <div>
+        <h1>{{ e.nombre }}</h1>
+        <p>
+          @if (e.grupo) { Grupo {{ e.grupo }} · }
+          {{ e.totalJugadores }} jugadores
+          @if (e.capitan) { · Capitán: {{ e.capitan }} }
+        </p>
+      </div>
+    </header>
+
+    <div class="columnas">
+      <section class="seccion">
+        <h2>Plantel</h2>
+        <div class="tabla-contenedor">
+          <table class="tabla">
+            <thead>
+              <tr><th class="num">No.</th><th>Nombre</th><th>Posición</th><th>Licenciatura</th></tr>
+            </thead>
+            <tbody>
+              @for (jugador of e.jugadores; track jugador.id) {
+                <tr>
+                  <td class="num">{{ jugador.numeroPlayera ?? '–' }}</td>
+                  <td><a [routerLink]="['/jugadores', jugador.id]">{{ jugador.nombre }}</a></td>
+                  <td>{{ jugador.posicion ?? '' }}</td>
+                  <td>{{ jugador.licenciatura ?? '' }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="4" class="vacio">Sin jugadores registrados.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div>
+        <section class="seccion">
+          <h2>Próximos partidos</h2>
+          <mat-card appearance="outlined">
+            @for (p of e.proximos; track p.id) {
+              <app-partido-item [partido]="p" />
+            } @empty {
+              <p class="vacio">Sin partidos programados.</p>
+            }
+          </mat-card>
+        </section>
+        <section class="seccion">
+          <h2>Resultados</h2>
+          <mat-card appearance="outlined">
+            @for (p of e.jugados; track p.id) {
+              <app-partido-item [partido]="p" />
+            } @empty {
+              <p class="vacio">Todavía no juega.</p>
+            }
+          </mat-card>
+        </section>
+      </div>
+    </div>
+  }
+</div>

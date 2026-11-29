@@ -1,0 +1,50 @@
+<div class="pagina">
+  <header class="encabezado-pagina">
+    <div>
+      <h1>Grupos</h1>
+      <p>Los partidos de la fase regular solo se arman entre equipos del mismo grupo.</p>
+    </div>
+  </header>
+
+  @if (error()) {
+    <p class="error-carga">{{ error() }}</p>
+  } @else if (!grupos()) {
+    <app-cargando />
+  } @else {
+    <div class="grupos">
+      @for (grupo of grupos(); track grupo.id) {
+        <mat-card appearance="outlined" class="tarjeta-admin">
+          <h2>Grupo {{ grupo.nombre }} <span class="texto-secundario">({{ grupo.equipos.length }})</span></h2>
+          <ul>
+            @for (equipo of grupo.equipos; track equipo.id) {
+              <li>
+                {{ equipo.nombre }}
+                <button matIconButton matTooltip="Quitar del grupo" (click)="quitar(grupo, equipo)">
+                  <mat-icon>remove_circle_outline</mat-icon>
+                </button>
+              </li>
+            } @empty {
+              <li class="texto-secundario">Sin equipos</li>
+            }
+          </ul>
+          @if (sinGrupo().length) {
+            <div class="agregar">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>Agregar equipo</mat-label>
+                <mat-select [(ngModel)]="seleccion[grupo.id]">
+                  @for (equipo of sinGrupo(); track equipo.id) {
+                    <mat-option [value]="equipo.id">{{ equipo.nombre }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <button matButton="tonal" [disabled]="!seleccion[grupo.id]" (click)="agregar(grupo)">Agregar</button>
+            </div>
+          }
+        </mat-card>
+      }
+    </div>
+    @if (!sinGrupo().length) {
+      <p class="texto-secundario">Todos los equipos ya tienen grupo.</p>
+    }
+  }
+</div>

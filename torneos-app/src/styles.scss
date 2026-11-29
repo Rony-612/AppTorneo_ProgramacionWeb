@@ -1,0 +1,294 @@
+@use '@angular/material' as mat;
+@use './theme-colors' as theme;
+
+// Colores institucionales: azul marino y dorado (generados con ng generate @angular/material:theme-color)
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: theme.$primary-palette,
+        tertiary: theme.$tertiary-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+
+  // azul marino institucional para barras y encabezados (mas oscuro que el primary de Material)
+  --color-marino: #002f6c;
+  --color-marino-oscuro: #001a42;
+  // fondo gris azulado: las tarjetas y tablas blancas resaltan encima
+  --color-fondo: #f2f4f9;
+  // lineas de una cancha (contorno, medio campo, circulo central y areas) para decorar las portadas
+  --lineas-cancha: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 260' fill='none' stroke='white' stroke-width='2'%3E%3Crect x='10' y='10' width='380' height='240' rx='4'/%3E%3Cline x1='200' y1='10' x2='200' y2='250'/%3E%3Ccircle cx='200' cy='130' r='40'/%3E%3Ccircle cx='200' cy='130' r='3' fill='white'/%3E%3Crect x='10' y='70' width='62' height='120'/%3E%3Crect x='328' y='70' width='62' height='120'/%3E%3Crect x='10' y='104' width='22' height='52'/%3E%3Crect x='368' y='104' width='22' height='52'/%3E%3Cpath d='M72 105a30 30 0 0 1 0 50M328 105a30 30 0 0 0 0 50'/%3E%3C/svg%3E");
+}
+
+body {
+  color-scheme: light;
+  background-color: var(--color-fondo);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+  margin: 0;
+  height: 100%;
+}
+
+a {
+  color: var(--mat-sys-primary);
+}
+
+// ---------- Estructura de las paginas ----------
+
+.pagina {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+  box-sizing: border-box;
+}
+
+.encabezado-pagina {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+
+  h1 {
+    margin: 0;
+    font: var(--mat-sys-headline-medium);
+    color: var(--mat-sys-primary);
+  }
+
+  p {
+    margin: 4px 0 0;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.seccion {
+  margin-bottom: 28px;
+
+  > h2 {
+    margin: 0 0 12px;
+    font: var(--mat-sys-title-large);
+  }
+}
+
+.rejilla {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.vacio {
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+
+  mat-icon {
+    display: block;
+    margin: 0 auto 8px;
+    font-size: 40px;
+    width: 40px;
+    height: 40px;
+    opacity: 0.6;
+  }
+}
+
+.error-carga {
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+// Tarjetas blancas con sombra suave sobre el fondo gris azulado
+.mat-mdc-card-outlined {
+  --mat-card-outlined-container-color: var(--mat-sys-surface);
+  box-shadow: 0 1px 3px rgba(0, 47, 108, 0.06);
+}
+
+// En el sitio publico el titulo de cada pagina va en una banda azul marino a todo
+// lo ancho, con las lineas de la cancha de fondo (border-image extiende el color
+// fuera del contenedor centrado sin cambiar el HTML de cada pagina).
+.sitio-publico .pagina > .encabezado-pagina:first-child {
+  position: relative;
+  margin: -24px 0 28px;
+  padding: 32px 0 28px;
+  border-image-source: linear-gradient(135deg, var(--color-marino), var(--color-marino-oscuro));
+  border-image-slice: 0 fill;
+  border-image-outset: 0 100vmax;
+  color: var(--mat-sys-on-primary);
+
+  h1 {
+    color: var(--mat-sys-on-primary);
+  }
+
+  p {
+    color: rgba(255, 255, 255, 0.82);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 8px;
+    right: 0;
+    bottom: 8px;
+    width: 220px;
+    background: var(--lineas-cancha) no-repeat right center / contain;
+    opacity: 0.14;
+    pointer-events: none;
+  }
+
+  @media (max-width: 600px) {
+    &::after {
+      width: 120px;
+    }
+  }
+}
+
+// ---------- Tablas ----------
+
+.tabla-contenedor {
+  overflow-x: auto;
+  background: var(--mat-sys-surface);
+  box-shadow: 0 1px 3px rgba(0, 47, 108, 0.06);
+  border-radius: 12px;
+  border: 1px solid var(--mat-sys-outline-variant);
+}
+
+table.tabla {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+    white-space: nowrap;
+  }
+
+  th {
+    font: var(--mat-sys-label-large);
+    color: var(--mat-sys-on-surface-variant);
+    background: var(--mat-sys-surface-container);
+  }
+
+  tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .num {
+    text-align: center;
+    width: 48px;
+  }
+
+  .destacado {
+    font-weight: 700;
+  }
+
+  // textos largos (motivos, descripciones) si pueden ocupar varios renglones
+  .envolver {
+    white-space: normal;
+    min-width: 160px;
+  }
+}
+
+// ---------- Etiquetas de estado ----------
+
+.chip {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font: var(--mat-sys-label-medium);
+  background: var(--mat-sys-surface-container-highest);
+
+  &.programado { background: var(--mat-sys-secondary-container); color: var(--mat-sys-on-secondary-container); }
+  &.jugado { background: var(--mat-sys-primary-container); color: var(--mat-sys-on-primary-container); }
+  &.suspendido { background: var(--mat-sys-error-container); color: var(--mat-sys-on-error-container); }
+  &.reprogramado,
+  &.borrador { background: var(--mat-sys-tertiary-container); color: var(--mat-sys-on-tertiary-container); }
+  &.publicada { background: var(--mat-sys-primary-container); color: var(--mat-sys-on-primary-container); }
+}
+
+.tarjeta-amarilla,
+.tarjeta-roja {
+  display: inline-block;
+  width: 12px;
+  height: 16px;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+
+.tarjeta-amarilla { background: #f5c400; }
+.tarjeta-roja { background: #d32f2f; }
+
+// ---------- Avisos (snackbar) ----------
+
+.snack-exito {
+  --mat-snack-bar-container-color: var(--mat-sys-primary);
+}
+
+.snack-error {
+  --mat-snack-bar-container-color: var(--mat-sys-error);
+  --mat-snack-bar-supporting-text-color: var(--mat-sys-on-error);
+  --mat-snack-bar-button-color: var(--mat-sys-on-error);
+}
+
+// ---------- Panel de administracion ----------
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+td.acciones-celda {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+// formularios de los dialogos: un campo por renglon y dos columnas en pantallas anchas
+.formulario {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+  padding-top: 8px;
+
+  .completo {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tarjeta-admin {
+  padding: 16px;
+  margin-bottom: 20px;
+
+  > h2 {
+    margin: 0 0 12px;
+    font: var(--mat-sys-title-medium);
+  }
+}
+
+.texto-secundario {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+tr.seleccionable {
+  cursor: pointer;
+
+  &:hover td {
+    background: var(--mat-sys-surface-container-low);
+  }
+}
+
+.texto-peligro {
+  --mat-button-text-label-text-color: var(--mat-sys-error);
+}

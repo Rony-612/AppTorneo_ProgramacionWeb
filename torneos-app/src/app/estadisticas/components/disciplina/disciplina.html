@@ -1,0 +1,39 @@
+<div class="pagina">
+  <header class="encabezado-pagina">
+    <div>
+      <h1>Tabla disciplinaria</h1>
+      <p>Jugadores con tarjetas en la fase de grupos.</p>
+    </div>
+  </header>
+
+  @if (error()) {
+    <p class="error-carga">{{ error() }}</p>
+  } @else if (!tabla()) {
+    <app-cargando />
+  } @else {
+    <div class="tabla-contenedor">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Jugador</th>
+            <th>Equipo</th>
+            <th class="num"><span class="tarjeta-amarilla" title="Amarillas"></span></th>
+            <th class="num"><span class="tarjeta-roja" title="Rojas"></span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (fila of tabla(); track fila.jugador.id) {
+            <tr>
+              <td><a [routerLink]="['/jugadores', fila.jugador.id]">{{ fila.jugador.nombre }}</a></td>
+              <td>{{ fila.equipo?.nombre }}</td>
+              <td class="num">{{ fila.amarillas }}</td>
+              <td class="num" [class.destacado]="fila.rojas > 0">{{ fila.rojas }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="4" class="vacio">Ningún jugador ha sido amonestado.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

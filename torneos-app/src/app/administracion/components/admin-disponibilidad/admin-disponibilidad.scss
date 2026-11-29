@@ -1,0 +1,35 @@
+.semana {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: var(--mat-sys-title-small);
+}
+
+.contenido {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.equipos {
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.grid h2 {
+  margin: 0 0 12px;
+  font: var(--mat-sys-title-large);
+}
+
+@media (max-width: 760px) {
+  .contenido {
+    grid-template-columns: 1fr;
+  }
+
+  .equipos {
+    max-height: 240px;
+  }
+}

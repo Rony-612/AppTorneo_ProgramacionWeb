@@ -1,0 +1,62 @@
+<div class="pagina">
+  @if (error()) {
+    <p class="error-carga">{{ error() }}</p>
+  } @else if (!partido()) {
+    <app-cargando />
+  } @else {
+    @let p = partido()!;
+    <p class="contexto">
+      Jornada {{ p.jornada }} · {{ p.fecha | date: "EEEE d 'de' MMMM" }} · {{ p.hora }}
+      <span class="chip" [class]="p.estado">{{ p.estado | estadoPartido }}</span>
+    </p>
+
+    <section class="marcador">
+      <a class="equipo" [routerLink]="['/equipos', p.equipoLocal.id]">
+        <app-escudo [nombre]="p.equipoLocal.nombre" [url]="p.equipoLocal.escudoUrl" [tamano]="64" />
+        <span>{{ p.equipoLocal.nombre }}</span>
+      </a>
+      <div class="resultado">
+        @if (p.estado === 'jugado') {
+          {{ p.resultadoLocal }} <span>-</span> {{ p.resultadoVisitante }}
+        } @else {
+          <span class="vs">vs</span>
+        }
+      </div>
+      <a class="equipo" [routerLink]="['/equipos', p.equipoVisitante.id]">
+        <app-escudo [nombre]="p.equipoVisitante.nombre" [url]="p.equipoVisitante.escudoUrl" [tamano]="64" />
+        <span>{{ p.equipoVisitante.nombre }}</span>
+      </a>
+    </section>
+
+    @if (p.nota) {
+      <p class="nota"><mat-icon>info</mat-icon>{{ p.nota }}</p>
+    }
+
+    @if (p.estado === 'jugado') {
+      <section class="eventos">
+        @for (lado of [eventos().local, eventos().visitante]; track $index) {
+          <ul [class.derecha]="$index === 1">
+            @for (e of lado; track e.id) {
+              <li>
+                @switch (e.tipoEvento) {
+                  @case ('gol') { <mat-icon class="gol">sports_soccer</mat-icon> }
+                  @case ('tarjeta_amarilla') { <span class="tarjeta-amarilla"></span> }
+                  @case ('tarjeta_roja') { <span class="tarjeta-roja"></span> }
+                }
+                <a [routerLink]="['/jugadores', e.jugadorId]">{{ e.jugador }}</a>
+                @if (e.minuto !== null) { <small>{{ e.minuto }}'</small> }
+              </li>
+            } @empty {
+              <li class="sin-eventos">Sin goles ni tarjetas</li>
+            }
+          </ul>
+        }
+      </section>
+    }
+
+    <dl class="datos">
+      <div><dt>Cancha</dt><dd>{{ p.cancha ?? 'Por confirmar' }}</dd></div>
+      <div><dt>Árbitro</dt><dd>{{ p.arbitro ?? 'Por confirmar' }}</dd></div>
+    </dl>
+  }
+</div>

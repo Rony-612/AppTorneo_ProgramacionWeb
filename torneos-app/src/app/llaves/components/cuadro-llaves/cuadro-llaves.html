@@ -1,0 +1,54 @@
+<div class="pagina">
+  <header class="encabezado-pagina">
+    <div>
+      <h1>Fase final</h1>
+      <p>Cuartos de final, semifinales y final.</p>
+    </div>
+  </header>
+
+  @if (error()) {
+    <p class="error-carga">{{ error() }}</p>
+  } @else if (cargando()) {
+    <app-cargando />
+  } @else if (!llaves()) {
+    <div class="vacio">
+      <mat-icon>account_tree</mat-icon>
+      Las llaves se publican al terminar la fase de grupos.
+      <br />Mientras tanto revisa la <a routerLink="/posiciones">tabla de posiciones</a>.
+    </div>
+  } @else {
+    @let l = llaves()!;
+    @if (l.campeon) {
+      <div class="campeon">
+        <mat-icon>emoji_events</mat-icon>
+        <div>
+          <small>Campeón</small>
+          <strong>{{ l.campeon.nombre }}</strong>
+        </div>
+      </div>
+    }
+
+    <div class="cuadro">
+      <div class="columna">
+        <h3>Cuartos</h3>
+        @for (t of cuartosIzq(); track t.num) { <app-tarjeta-llave [tarjeta]="t" /> }
+      </div>
+      <div class="columna">
+        <h3>Semifinal</h3>
+        @if (semiIzq(); as s) { <app-tarjeta-llave [tarjeta]="s" /> } @else { <div class="pendiente">Por definir</div> }
+      </div>
+      <div class="columna final">
+        <h3>Final</h3>
+        @if (l.final; as f) { <app-tarjeta-llave [tarjeta]="f" /> } @else { <div class="pendiente">Por definir</div> }
+      </div>
+      <div class="columna">
+        <h3>Semifinal</h3>
+        @if (semiDer(); as s) { <app-tarjeta-llave [tarjeta]="s" /> } @else { <div class="pendiente">Por definir</div> }
+      </div>
+      <div class="columna">
+        <h3>Cuartos</h3>
+        @for (t of cuartosDer(); track t.num) { <app-tarjeta-llave [tarjeta]="t" /> }
+      </div>
+    </div>
+  }
+</div>

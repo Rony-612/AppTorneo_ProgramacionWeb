@@ -1,0 +1,71 @@
+.cuadro {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(190px, 1fr));
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.columna {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 16px;
+
+  h3 {
+    margin: 0;
+    text-align: center;
+    font: var(--mat-sys-title-small);
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.final app-tarjeta-llave {
+  outline: 2px solid var(--mat-sys-tertiary-fixed-dim);
+  border-radius: 12px;
+}
+
+.pendiente {
+  padding: 24px 12px;
+  border: 1px dashed var(--mat-sys-outline-variant);
+  border-radius: 12px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.campeon {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+
+  mat-icon {
+    font-size: 40px;
+    width: 40px;
+    height: 40px;
+  }
+
+  small {
+    display: block;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  strong {
+    font: var(--mat-sys-headline-small);
+  }
+}
+
+@media (max-width: 900px) {
+  .cuadro {
+    grid-template-columns: 1fr;
+  }
+
+  .columna {
+    justify-content: flex-start;
+  }
+}

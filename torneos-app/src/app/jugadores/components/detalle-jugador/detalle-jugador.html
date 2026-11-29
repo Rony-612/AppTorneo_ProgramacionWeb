@@ -1,0 +1,33 @@
+<div class="pagina">
+  @if (error()) {
+    <p class="error-carga">{{ error() }}</p>
+  } @else if (!jugador()) {
+    <app-cargando />
+  } @else {
+    @let j = jugador()!;
+    <header class="cabecera">
+      <span class="numero">{{ j.numeroPlayera ?? '–' }}</span>
+      <div>
+        <h1>{{ j.nombre }}</h1>
+        @if (j.equipo) {
+          <a [routerLink]="['/equipos', j.equipo.id]" class="equipo">
+            <app-escudo [nombre]="j.equipo.nombre" [url]="j.equipo.escudoUrl" [tamano]="22" />
+            {{ j.equipo.nombre }}
+          </a>
+        }
+        <p>
+          @if (j.posicion) { {{ j.posicion }} · }
+          {{ j.licenciatura }}
+        </p>
+      </div>
+    </header>
+
+    <div class="estadisticas">
+      <div class="dato"><strong>{{ j.estadisticas.partidosJugados }}</strong><span>Partidos</span></div>
+      <div class="dato"><strong>{{ j.estadisticas.goles }}</strong><span>Goles</span></div>
+      <div class="dato"><strong>{{ j.estadisticas.asistencias }}</strong><span>Asistencias</span></div>
+      <div class="dato"><strong>{{ j.estadisticas.amarillas }}</strong><span><span class="tarjeta-amarilla"></span> Amarillas</span></div>
+      <div class="dato"><strong>{{ j.estadisticas.rojas }}</strong><span><span class="tarjeta-roja"></span> Rojas</span></div>
+    </div>
+  }
+</div>

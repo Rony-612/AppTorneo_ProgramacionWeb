@@ -1,0 +1,50 @@
+<h2 mat-dialog-title>{{ datos.jugador ? 'Editar jugador' : 'Nuevo jugador' }}</h2>
+<form [formGroup]="formulario" (ngSubmit)="guardar()">
+  <mat-dialog-content>
+    <div class="formulario">
+      <mat-form-field appearance="outline" class="completo">
+        <mat-label>Nombre completo</mat-label>
+        <input matInput formControlName="nombre" cdkFocusInitial />
+        @if (formulario.controls.nombre.hasError('required')) {
+          <mat-error>El nombre es obligatorio.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Equipo</mat-label>
+        <mat-select formControlName="equipoId">
+          @for (equipo of datos.equipos; track equipo.id) {
+            <mat-option [value]="equipo.id">{{ equipo.nombre }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Número de playera</mat-label>
+        <input matInput type="number" min="0" max="99" formControlName="numeroPlayera" />
+        @if (formulario.controls.numeroPlayera.invalid) {
+          <mat-error>Debe estar entre 0 y 99.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>NUA</mat-label>
+        <input matInput formControlName="nua" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Licenciatura</mat-label>
+        <input matInput formControlName="licenciatura" placeholder="LCI, LMKT..." />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="completo">
+        <mat-label>Posición (opcional)</mat-label>
+        <input matInput formControlName="posicion" placeholder="Portero, defensa..." />
+      </mat-form-field>
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton type="button" mat-dialog-close>Cancelar</button>
+    <button matButton="filled" type="submit" [disabled]="guardando()">Guardar</button>
+  </mat-dialog-actions>
+</form>
